@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Black Hole - Ultra Complex</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            overflow: hidden;
+            color: white;
+        }
+        #container {
+            width: 100vw;
+            height: 100vh;
+        }
+        #controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.92);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #ff6600;
+            max-width: 320px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 30px rgba(255, 102, 0, 0.3);
+        }
+        h1 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: #ffaa44;
+            text-shadow: 0 0 10px rgba(255, 170, 68, 0.5);
+        }
+        .subtitle {
+            font-size: 11px;
+            color: #ff8833;
+            margin-bottom: 12px;
+        }
+        .control-group {
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(255, 102, 0, 0.05);
+            border-radius: 5px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #ffcc99;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #331100;
+            border-radius: 5px;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 4px 0;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #ff6600, #ff8833);
+            color: white;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #ff8833, #ffaa44);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 102, 0, 0.4);
+        }
+        .info {
+            font-size: 10px;
+            color: #ffaa77;
+            margin-top: 10px;
+            line-height: 1.4;
+            padding: 8px;
+            background: rgba(255, 102, 0, 0.08);
+            border-radius: 5px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin: 6px 0;
+            padding: 5px;
+        }
+        .checkbox-group input {
+            margin-right: 8px;
+            width: 16px;
+            height: 16px;
+        }
+        .checkbox-group label {
+            margin: 0;
+            font-size: 11px;
+        }
+        #stats {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.92);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #ff6600;
+            font-size: 11px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 30px rgba(255, 102, 0, 0.3);
+        }
+        .stat-item {
+            margin: 5px 0;
+            color: #ffcc99;
+        }
+        .stat-value {
+            color: #ffaa44;
+            font-weight: bold;
+        }
+        #tooltip {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 2px solid #ff6600;
+            font-size: 12px;
+            color: #ffcc99;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+    <div id="controls">
+        <h1>⚫ GARGANTUA ULTRA</h1>
+        <div class="subtitle">Black Hole</div>
+        
+        <div class="control-group">
+            <label>Rotasi Disk: <span id="rotationValue">1.5</span>x</label>
+            <input type="range" id="rotationSlider" min="0" max="5" step="0.1" value="1.5">
+        </div>
+        
+        <div class="control-group">
+            <label>Intensitas Cahaya: <span id="intensityValue">1.5</span>x</label>
+            <input type="range" id="intensitySlider" min="0.5" max="3" step="0.1" value="1.5">
+        </div>
+        
+        <div class="control-group">
+            <label>Distorsi Spacetime: <span id="distortionValue">1.0</span>x</label>
+            <input type="range" id="distortionSlider" min="0.5" max="2" step="0.1" value="1">
+        </div>
+        
+        <div class="control-group">
+            <label>Partikel Jets: <span id="jetValue">1000</span></label>
+            <input type="range" id="jetSlider" min="500" max="3000" step="100" value="1000">
+        </div>
+        
+        <div class="control-group">
+            <label>Bintang Orbit: <span id="orbitStarValue">500</span></label>
+            <input type="range" id="orbitStarSlider" min="200" max="1000" step="50" value="500">
+        </div>
+        
+        <div class="control-group">
+            <label>Jumlah Bintang: <span id="starValue">6000</span></label>
+            <input type="range" id="starSlider" min="3000" max="12000" step="500" value="6000">
+        </div>
+        
+        <div class="checkbox-group">
+            <input type="checkbox" id="orbitToggle" checked>
+            <label for="orbitToggle">Bintang Tersedot</label>
+        </div>
+        
+        <div class="checkbox-group">
+            <input type="checkbox" id="glowToggle" checked>
+            <label for="glowToggle">Glow & Bloom</label>
+        </div>
+        
+        <div class="checkbox-group">
+            <input type="checkbox" id="jetsToggle" checked>
+            <label for="jetsToggle">Relativistic Jets</label>
+        </div>
+        
+        <div class="checkbox-group">
+            <input type="checkbox" id="lensToggle" checked>
+            <label for="lensToggle">Gravitational Lensing</label>
+        </div>
+        
+        <div class="checkbox-group">
+            <input type="checkbox" id="waveToggle" checked>
+            <label for="waveToggle">Gravitational Waves</label>
+        </div>
+        
+        <button id="resetBtn">🔄 Reset View</button>
+        <button id="autoRotateBtn">🔁 Auto Rotate</button>
+        
+        
+    </div>
+    
+    <div id="stats">
+        <div class="stat-item">FPS: <span class="stat-value" id="fps">60</span></div>
+        <div class="stat-item">Particles: <span class="stat-value" id="particles">0</span></div>
+        <div class="stat-item">Time Dilation: <span class="stat-value" id="timeDilation">1.00</span>x</div>
+        <div class="stat-item">Hawking Radiation: <span class="stat-value" id="hawking">Active</span></div>
+    </div>
+    
+    <div id="tooltip">
+        Mengamati dari jarak aman. Event Horizon: 35 unit | Schwarzschild Radius
+    </div>
+
+    <script>
+        var scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x000000, 0.0003);
+        
+        var camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 6000);
+        camera.position.set(0, 120, 380);
+        camera.lookAt(0, 0, 0);
+        
+        var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('container').appendChild(renderer.domElement);
+        
+        var isDragging = false;
+        var previousMousePosition = { x: 0, y: 0 };
+        var cameraRotation = { x: 0.35, y: 0 };
+        var autoRotate = false;
+        
+        renderer.domElement.addEventListener('mousedown', function(e) {
+            isDragging = true;
+            previousMousePosition.x = e.clientX;
+            previousMousePosition.y = e.clientY;
+        });
+        
+        renderer.domElement.addEventListener('mousemove', function(e) {
+            if (isDragging) {
+                var deltaX = e.clientX - previousMousePosition.x;
+                var deltaY = e.clientY - previousMousePosition.y;
+                
+                cameraRotation.y = cameraRotation.y + deltaX * 0.005;
+                cameraRotation.x = cameraRotation.x + deltaY * 0.005;
+                cameraRotation.x = Math.max(-1.5, Math.min(1.5, cameraRotation.x));
+                
+                previousMousePosition.x = e.clientX;
+                previousMousePosition.y = e.clientY;
+            }
+        });
+        
+        renderer.domElement.addEventListener('mouseup', function() {
+            isDragging = false;
+        });
+        
+        renderer.domElement.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            var distance = Math.sqrt(camera.position.x * camera.position.x + 
+                                    camera.position.y * camera.position.y + 
+                                    camera.position.z * camera.position.z);
+            var newDistance = distance + (e.deltaY > 0 ? 15 : -15);
+            if (newDistance > 120 && newDistance < 900) {
+                var scale = newDistance / distance;
+                camera.position.x = camera.position.x * scale;
+                camera.position.y = camera.position.y * scale;
+                camera.position.z = camera.position.z * scale;
+            }
+        });
+        
+        var ambientLight = new THREE.AmbientLight(0x0a0a18, 0.3);
+        scene.add(ambientLight);
+        
+        var eventHorizonRadius = 35;
+        
+        var blackHoleGeometry = new THREE.SphereGeometry(eventHorizonRadius, 128, 128);
+        var blackHoleMaterial = new THREE.MeshBasicMaterial({ 
+            color: 0x000000,
+            transparent: false
+        });
+        var blackHole = new THREE.Mesh(blackHoleGeometry, blackHoleMaterial);
+        scene.add(blackHole);
+        
+        var innerShadowGeometry = new THREE.SphereGeometry(eventHorizonRadius * 1.05, 128, 128);
+        var innerShadowMaterial = new THREE.MeshBasicMaterial({ 
+            color: 0x000000,
+            transparent: true,
+            opacity: 0.98,
+            side: THREE.BackSide
+        });
+        var innerShadow = new THREE.Mesh(innerShadowGeometry, innerShadowMaterial);
+        scene.add(innerShadow);
+        
+        var diskGroup = new THREE.Group();
+        
+        var mainDiskSegments = 20;
+        for (var i = 0; i < mainDiskSegments; i++) {
+            var innerRadius = eventHorizonRadius * (1.45 + i * 0.2);
+            var outerRadius = eventHorizonRadius * (1.55 + i * 0.2);
+            var diskGeometry = new THREE.RingGeometry(innerRadius, outerRadius, 256);
+            
+            var t = i / mainDiskSegments;
+            var diskColor = new THREE.Color();
+            
+            if (t < 0.2) {
+                diskColor.setHSL(0.08, 1, 0.95 - t * 0.5);
+            } else if (t < 0.5) {
+                diskColor.setHSL(0.07, 1, 0.85 - t * 0.4);
+            } else if (t < 0.8) {
+                diskColor.setHSL(0.06, 0.95, 0.65 - t * 0.3);
+            } else {
+                diskColor.setHSL(0.04, 0.9, 0.45 - t * 0.2);
+            }
+            
+            var opacity = 0.92 - i * 0.04;
+            var diskMaterial = new THREE.MeshBasicMaterial({ 
+                color: diskColor,
+                transparent: true,
+                opacity: opacity,
+                side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending
+            });
+            
+            var disk = new THREE.Mesh(diskGeometry, diskMaterial);
+            disk.rotation.x = Math.PI / 2;
+            diskGroup.add(disk);
+        }
+        
+        var topDiskGroup = new THREE.Group();
+        for (var i = 0; i < 12; i++) {
+            var innerRadius = eventHorizonRadius * (1.35 + i * 0.25);
+            var outerRadius = eventHorizonRadius * (1.45 + i * 0.25);
+            var diskGeometry = new THREE.RingGeometry(innerRadius, outerRadius, 128);
+            
+            var diskColor = new THREE.Color();
+            diskColor.setHSL(0.08, 1, 0.8 - i * 0.05);
+            
+            var diskMaterial = new THREE.MeshBasicMaterial({ 
+                color: diskColor,
+                transparent: true,
+                opacity: 0.5 - i * 0.035,
+                side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending
+            });
+            
+            var disk = new THREE.Mesh(diskGeometry, diskMaterial);
+            disk.rotation.x = Math.PI / 2;
+            topDiskGroup.add(disk);
+        }
+        topDiskGroup.position.y = eventHorizonRadius * 0.18;
+        
+        var bottomDiskGroup = topDiskGroup.clone();
+        bottomDiskGroup.position.y = -eventHorizonRadius * 0.18;
+        
+        diskGroup.add(topDiskGroup);
+        diskGroup.add(bottomDiskGroup);
+        scene.add(diskGroup);
+        
+        var glowGroup = new THREE.Group();
+        for (var i = 0; i < 8; i++) {
+            var glowRadius = eventHorizonRadius * (2.2 + i * 0.35);
+            var glowGeometry = new THREE.RingGeometry(glowRadius, glowRadius * 1.06, 128);
+            var glowColor = new THREE.Color();
+            glowColor.setHSL(0.08, 1, 0.65 - i * 0.04);
+            
+            var glowMaterial = new THREE.MeshBasicMaterial({ 
+                color: glowColor,
+                transparent: true,
+                opacity: 0.18 - i * 0.02,
+                side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending
+            });
+            
+            var glow = new THREE.Mesh(glowGeometry, glowMaterial);
+            glow.rotation.x = Math.PI / 2;
+            glowGroup.add(glow);
+        }
+        scene.add(glowGroup);
+        
+        var photonRings = [];
+        for (var i = 0; i < 5; i++) {
+            var ringRadius = eventHorizonRadius * (1.32 + i * 0.06);
+            var ringGeometry = new THREE.TorusGeometry(ringRadius, 0.6, 24, 150);
+            var ringColor = new THREE.Color();
+            ringColor.setHSL(0.08, 1, 0.85 - i * 0.12);
+            
+            var ringMaterial = new THREE.MeshBasicMaterial({ 
+                color: ringColor,
+                transparent: true,
+                opacity: 0.7 - i * 0.12,
+                blending: THREE.AdditiveBlending
+            });
+            
+            var ring = new THREE.Mesh(ringGeometry, ringMaterial);
+            ring.rotation.x = Math.PI / 2;
+            photonRings.push(ring);
+            scene.add(ring);
+        }
+        
+        var gravitationalWaves = [];
+        for (var i = 0; i < 6; i++) {
+            var waveRadius = eventHorizonRadius * (3 + i * 0.8);
+            var waveGeometry = new THREE.TorusGeometry(waveRadius, 0.3, 16, 100);
+            var waveMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x4488ff,
+                transparent: true,
+                opacity: 0.15 - i * 0.02,
+                blending: THREE.AdditiveBlending
+            });
+            
+            var wave = new THREE.Mesh(waveGeometry, waveMaterial);
+            wave.rotation.x = Math.PI / 2;
+            gravitationalWaves.push(wave);
+            scene.add(wave);
+        }
+        
+        var coreLight = new THREE.PointLight(0xffffcc, 4, 250);
+        coreLight.position.set(0, 0, 0);
+        scene.add(coreLight);
+        
+        var diskLight1 = new THREE.PointLight(0xff9944, 2, 350);
+        diskLight1.position.set(100, 0, 0);
+        scene.add(diskLight1);
+        
+        var diskLight2 = new THREE.PointLight(0xff8833, 2, 350);
+        diskLight2.position.set(-100, 0, 0);
+        scene.add(diskLight2);
+        
+        var diskLight3 = new THREE.PointLight(0xff7722, 1.5, 300);
+        diskLight3.position.set(0, 0, 100);
+        scene.add(diskLight3);
+        
+        var diskLight4 = new THREE.PointLight(0xff7722, 1.5, 300);
+        diskLight4.position.set(0, 0, -100);
+        scene.add(diskLight4);
+        
+        var jetParticleCount = 1000;
+        var jetParticles = { top: [], bottom: [] };
+        
+        function JetParticle(isTop) {
+            this.position = new THREE.Vector3();
+            this.velocity = new THREE.Vector3();
+            this.life = 0;
+            this.maxLife = 2 + Math.random() * 2;
+            this.isTop = isTop;
+            this.reset();
+        }
+        
+        JetParticle.prototype.reset = function() {
+            var angle = Math.random() * Math.PI * 2;
+            var radius = 5 + Math.random() * 15;
+            
+            this.position.x = Math.cos(angle) * radius;
+            this.position.y = this.isTop ? eventHorizonRadius * 1.2 : -eventHorizonRadius * 1.2;
+            this.position.z = Math.sin(angle) * radius;
+            
+            var speed = 80 + Math.random() * 40;
+            this.velocity.x = Math.cos(angle) * 2;
+            this.velocity.y = this.isTop ? speed : -speed;
+            this.velocity.z = Math.sin(angle) * 2;
+            
+            this.life = 0;
+        };
+        
+        JetParticle.prototype.update = function(deltaTime) {
+            this.position.x = this.position.x + this.velocity.x * deltaTime;
+            this.position.y = this.position.y + this.velocity.y * deltaTime;
+            this.position.z = this.position.z + this.velocity.z * deltaTime;
+            
+            this.life = this.life + deltaTime;
+            
+            if (this.life > this.maxLife) {
+                this.reset();
+            }
+        };
+        
+        for (var i = 0; i < jetParticleCount; i++) {
+            jetParticles.top.push(new JetParticle(true));
+            jetParticles.bottom.push(new JetParticle(false));
+        }
+        
+        var jetGeometryTop = new THREE.BufferGeometry();
+        var jetPositionsTop = new Float32Array(jetParticleCount * 3);
+        var jetColorsTop = new Float32Array(jetParticleCount * 3);
+        
+        var jetGeometryBottom = new THREE.BufferGeometry();
+        var jetPositionsBottom = new Float32Array(jetParticleCount * 3);
+        var jetColorsBottom = new Float32Array(jetParticleCount * 3);
+        
+        function updateJets() {
+            for (var i = 0; i < jetParticleCount; i++) {
+                var pTop = jetParticles.top[i];
+                var i3 = i * 3;
+                
+                jetPositionsTop[i3] = pTop.position.x;
+                jetPositionsTop[i3 + 1] = pTop.position.y;
+                jetPositionsTop[i3 + 2] = pTop.position.z;
+                
+                var lifeFactor = 1 - (pTop.life / pTop.maxLife);
+                var jetColor = new THREE.Color();
+                jetColor.setHSL(0.55, 0.8, 0.5 + lifeFactor * 0.4);
+                
+                jetColorsTop[i3] = jetColor.r;
+                jetColorsTop[i3 + 1] = jetColor.g;
+                jetColorsTop[i3 + 2] = jetColor.b;
+                
+                var pBottom = jetParticles.bottom[i];
+                jetPositionsBottom[i3] = pBottom.position.x;
+                jetPositionsBottom[i3 + 1] = pBottom.position.y;
+                jetPositionsBottom[i3 + 2] = pBottom.position.z;
+                
+                jetColorsBottom[i3] = jetColor.r;
+                jetColorsBottom[i3 + 1] = jetColor.g;
+                jetColorsBottom[i3 + 2] = jetColor.b;
+            }
+            
+            jetGeometryTop.setAttribute('position', new THREE.BufferAttribute(jetPositionsTop, 3));
+            jetGeometryTop.setAttribute('color', new THREE.BufferAttribute(jetColorsTop, 3));
+            
+            jetGeometryBottom.setAttribute('position', new THREE.BufferAttribute(jetPositionsBottom, 3));
+            jetGeometryBottom.setAttribute('color', new THREE.BufferAttribute(jetColorsBottom, 3));
+        }
+        
+        var jetMaterial = new THREE.PointsMaterial({ 
+            size: 4,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.85,
+            blending: THREE.AdditiveBlending,
+            map: createBackgroundStarTexture(),
+            depthWrite: false
+        });
+        
+        var jetsTop = new THREE.Points(jetGeometryTop, jetMaterial);
+        var jetsBottom = new THREE.Points(jetGeometryBottom, jetMaterial);
+        scene.add(jetsTop);
+        scene.add(jetsBottom);
+        
+        var hawkingParticles = [];
+        var hawkingGeometry = new THREE.BufferGeometry();
+        var hawkingPositions = new Float32Array(200 * 3);
+        var hawkingColors = new Float32Array(200 * 3);
+        
+        function HawkingParticle() {
+            this.position = new THREE.Vector3();
+            this.velocity = new THREE.Vector3();
+            this.life = 0;
+            this.reset();
+        }
+        
+        HawkingParticle.prototype.reset = function() {
+            var theta = Math.random() * Math.PI * 2;
+            var phi = Math.random() * Math.PI;
+            
+            this.position.x = eventHorizonRadius * 1.1 * Math.sin(phi) * Math.cos(theta);
+            this.position.y = eventHorizonRadius * 1.1 * Math.sin(phi) * Math.sin(theta);
+            this.position.z = eventHorizonRadius * 1.1 * Math.cos(phi);
+            
+            var speed = 10 + Math.random() * 5;
+            this.velocity.x = Math.sin(phi) * Math.cos(theta) * speed;
+            this.velocity.y = Math.sin(phi) * Math.sin(theta) * speed;
+            this.velocity.z = Math.cos(phi) * speed;
+            
+            this.life = 0;
+        };
+        
+        HawkingParticle.prototype.update = function(deltaTime) {
+            this.position.x = this.position.x + this.velocity.x * deltaTime;
+            this.position.y = this.position.y + this.velocity.y * deltaTime;
+            this.position.z = this.position.z + this.velocity.z * deltaTime;
+            
+            this.life = this.life + deltaTime;
+            
+            if (this.life > 1.5) {
+                this.reset();
+            }
+        };
+        
+        for (var i = 0; i < 200; i++) {
+            hawkingParticles.push(new HawkingParticle());
+        }
+        
+        function updateHawking() {
+            for (var i = 0; i < 200; i++) {
+                var p = hawkingParticles[i];
+                var i3 = i * 3;
+                
+                hawkingPositions[i3] = p.position.x;
+                hawkingPositions[i3 + 1] = p.position.y;
+                hawkingPositions[i3 + 2] = p.position.z;
+                
+                var lifeFactor = 1 - (p.life / 1.5);
+                hawkingColors[i3] = 0.3 + lifeFactor * 0.7;
+                hawkingColors[i3 + 1] = 0.6 + lifeFactor * 0.4;
+                hawkingColors[i3 + 2] = 1;
+            }
+            
+            hawkingGeometry.setAttribute('position', new THREE.BufferAttribute(hawkingPositions, 3));
+            hawkingGeometry.setAttribute('color', new THREE.BufferAttribute(hawkingColors, 3));
+        }
+        
+        var hawkingMaterial = new THREE.PointsMaterial({ 
+            size: 3,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.7,
+            blending: THREE.AdditiveBlending,
+            map: createBackgroundStarTexture(),
+            depthWrite: false
+        });
+        
+        var hawking = new THREE.Points(hawkingGeometry, hawkingMaterial);
+        scene.add(hawking);
+        
+        var starCount = 6000;
+        var starsGeometry = new THREE.BufferGeometry();
+        var starsPositions = new Float32Array(starCount * 3);
+        var starsColors = new Float32Array(starCount * 3);
+        var starsSizes = new Float32Array(starCount);
+        
+        for (var i = 0; i < starCount; i++) {
+            var theta = Math.random() * Math.PI * 2;
+            var phi = Math.random() * Math.PI;
+            var distance = 1000 + Math.random() * 2000;
+            
+            starsPositions[i * 3] = distance * Math.sin(phi) * Math.cos(theta);
+            starsPositions[i * 3 + 1] = distance * Math.sin(phi) * Math.sin(theta);
+            starsPositions[i * 3 + 2] = distance * Math.cos(phi);
+            
+            var colorType = Math.random();
+            var starColor = new THREE.Color();
+            if (colorType < 0.3) {
+                starColor.setHSL(0.6, 0.5, 0.95);
+            } else if (colorType < 0.6) {
+                starColor.setHSL(0.15, 0.6, 0.98);
+            } else if (colorType < 0.85) {
+                starColor.setHSL(0.55, 0.4, 0.92);
+            } else {
+                starColor.setHSL(0.05, 0.7, 0.88);
+            }
+            
+            starsColors[i * 3] = starColor.r;
+            starsColors[i * 3 + 1] = starColor.g;
+            starsColors[i * 3 + 2] = starColor.b;
+            
+            starsSizes[i] = 1.5 + Math.random() * 3;
+        }
+        
+        starsGeometry.setAttribute('position', new THREE.BufferAttribute(starsPositions, 3));
+        starsGeometry.setAttribute('color', new THREE.BufferAttribute(starsColors, 3));
+        starsGeometry.setAttribute('size', new THREE.BufferAttribute(starsSizes, 1));
+        
+        function createBackgroundStarTexture() {
+            var canvas = document.createElement('canvas');
+            canvas.width = 32;
+            canvas.height = 32;
+            var ctx = canvas.getContext('2d');
+            
+            var gradient = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+            gradient.addColorStop(0, 'rgba(255,255,255,1)');
+            gradient.addColorStop(0.2, 'rgba(255,255,255,0.9)');
+            gradient.addColorStop(0.4, 'rgba(255,255,255,0.5)');
+            gradient.addColorStop(0.7, 'rgba(255,255,255,0.2)');
+            gradient.addColorStop(1, 'rgba(255,255,255,0)');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 32, 32);
+            
+            ctx.fillStyle = 'rgba(255,255,255,0.8)';
+            ctx.fillRect(15, 8, 2, 16);
+            ctx.fillRect(8, 15, 16, 2);
+            
+            var texture = new THREE.Texture(canvas);
+            texture.needsUpdate = true;
+            return texture;
+        }
+        
+        var starsMaterial = new THREE.PointsMaterial({ 
+            size: 3,
+            vertexColors: true,
+            transparent: true,
+            opacity: 1,
+            sizeAttenuation: true,
+            map: createBackgroundStarTexture(),
+            depthWrite: false
+        });
+        
+        var stars = new THREE.Points(starsGeometry, starsMaterial);
+        scene.add(stars);
+        
+        var nebulaGeometry = new THREE.BufferGeometry();
+        var nebulaPositions = new Float32Array(2000 * 3);
+        var nebulaColors = new Float32Array(2000 * 3);
+        
+        for (var i = 0; i < 2000; i++) {
+            var angle = Math.random() * Math.PI * 2;
+            var distance = 700 + Math.random() * 1000;
+            var spread = (Math.random() - 0.5) * 600;
+            
+            nebulaPositions[i * 3] = Math.cos(angle) * distance;
+            nebulaPositions[i * 3 + 1] = spread;
+            nebulaPositions[i * 3 + 2] = Math.sin(angle) * distance;
+            
+            var nebulaColor = new THREE.Color();
+            var nebulaType = Math.random();
+            if (nebulaType < 0.5) {
+                nebulaColor.setHSL(0.08, 0.7, 0.3 + Math.random() * 0.25);
+            } else {
+                nebulaColor.setHSL(0.55, 0.6, 0.35 + Math.random() * 0.2);
+            }
+            
+            nebulaColors[i * 3] = nebulaColor.r;
+            nebulaColors[i * 3 + 1] = nebulaColor.g;
+            nebulaColors[i * 3 + 2] = nebulaColor.b;
+        }
+        
+        nebulaGeometry.setAttribute('position', new THREE.BufferAttribute(nebulaPositions, 3));
+        nebulaGeometry.setAttribute('color', new THREE.BufferAttribute(nebulaColors, 3));
+        
+        var nebulaMaterial = new THREE.PointsMaterial({ 
+            size: 18,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.18,
+            blending: THREE.AdditiveBlending
+        });
+        
+        var nebula = new THREE.Points(nebulaGeometry, nebulaMaterial);
+        scene.add(nebula);
+        
+        var orbitingStars = [];
+        var orbitingStarsGeometry = new THREE.BufferGeometry();
+        var orbitingStarsPositions = new Float32Array(500 * 3);
+        var orbitingStarsColors = new Float32Array(500 * 3);
+        var orbitingStarsSizes = new Float32Array(500);
+        
+        function OrbitingStar() {
+            this.position = new THREE.Vector3();
+            this.velocity = new THREE.Vector3();
+            this.absorbed = false;
+            this.distortionTrail = [];
+            this.brightness = 0.8 + Math.random() * 0.2;
+            this.size = 2 + Math.random() * 3;
+            this.color = new THREE.Color();
+            var colorType = Math.random();
+            if (colorType < 0.4) {
+                this.color.setHSL(0.15, 0.6, 0.9);
+            } else if (colorType < 0.7) {
+                this.color.setHSL(0.05, 0.8, 0.85);
+            } else {
+                this.color.setHSL(0.6, 0.4, 0.95);
+            }
+            this.reset();
+        }
+        
+        OrbitingStar.prototype.reset = function() {
+            var theta = Math.random() * Math.PI * 2;
+            var phi = (Math.random() - 0.5) * Math.PI * 0.6;
+            var distance = 150 + Math.random() * 300;
+            
+            this.position.x = distance * Math.cos(phi) * Math.cos(theta);
+            this.position.y = distance * Math.sin(phi);
+            this.position.z = distance * Math.cos(phi) * Math.sin(theta);
+            
+            var perpX = -Math.sin(theta);
+            var perpZ = Math.cos(theta);
+            
+            var speed = Math.sqrt((eventHorizonRadius * 800) / distance) * 0.5;
+            this.velocity.x = perpX * speed;
+            this.velocity.y = (Math.random() - 0.5) * speed * 0.3;
+            this.velocity.z = perpZ * speed;
+            
+            this.absorbed = false;
+            this.distortionTrail = [];
+            
+            this.size = 3 + Math.random() * 4;
+        };
+        
+        OrbitingStar.prototype.update = function(deltaTime) {
+            var distance = Math.sqrt(this.position.x * this.position.x + 
+                                    this.position.y * this.position.y + 
+                                    this.position.z * this.position.z);
+            
+            if (distance < eventHorizonRadius * 1.05) {
+                this.absorbed = true;
+                return;
+            }
+            
+            var dirX = -this.position.x / distance;
+            var dirY = -this.position.y / distance;
+            var dirZ = -this.position.z / distance;
+            
+            var force = (eventHorizonRadius * 1200) / (distance * distance);
+            var accX = dirX * force;
+            var accY = dirY * force;
+            var accZ = dirZ * force;
+            
+            this.velocity.x = this.velocity.x + accX * deltaTime;
+            this.velocity.y = this.velocity.y + accY * deltaTime;
+            this.velocity.z = this.velocity.z + accZ * deltaTime;
+            
+            this.position.x = this.position.x + this.velocity.x * deltaTime;
+            this.position.y = this.position.y + this.velocity.y * deltaTime;
+            this.position.z = this.position.z + this.velocity.z * deltaTime;
+            
+            if (distance < eventHorizonRadius * 3) {
+                var intensity = 1 - (distance - eventHorizonRadius) / (eventHorizonRadius * 2);
+                intensity = Math.max(0, Math.min(1, intensity));
+                this.color.setHSL(0.08 - intensity * 0.05, 1, 0.5 + intensity * 0.4);
+                this.size = (3 + Math.random() * 4) * (1 + intensity * 3);
+            }
+        };
+        
+        for (var i = 0; i < 500; i++) {
+            orbitingStars.push(new OrbitingStar());
+        }
+        
+        function updateOrbitingStars() {
+            for (var i = 0; i < orbitingStars.length; i++) {
+                var star = orbitingStars[i];
+                var i3 = i * 3;
+                
+                orbitingStarsPositions[i3] = star.position.x;
+                orbitingStarsPositions[i3 + 1] = star.position.y;
+                orbitingStarsPositions[i3 + 2] = star.position.z;
+                
+                orbitingStarsColors[i3] = star.color.r;
+                orbitingStarsColors[i3 + 1] = star.color.g;
+                orbitingStarsColors[i3 + 2] = star.color.b;
+                
+                orbitingStarsSizes[i] = star.size;
+            }
+            
+            orbitingStarsGeometry.setAttribute('position', new THREE.BufferAttribute(orbitingStarsPositions, 3));
+            orbitingStarsGeometry.setAttribute('color', new THREE.BufferAttribute(orbitingStarsColors, 3));
+            orbitingStarsGeometry.setAttribute('size', new THREE.BufferAttribute(orbitingStarsSizes, 1));
+        }
+        
+        function createStarTexture() {
+            var canvas = document.createElement('canvas');
+            canvas.width = 64;
+            canvas.height = 64;
+            var ctx = canvas.getContext('2d');
+            
+            var centerX = 32;
+            var centerY = 32;
+            
+            var gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 32);
+            gradient.addColorStop(0, 'rgba(255,255,255,1)');
+            gradient.addColorStop(0.1, 'rgba(255,255,255,1)');
+            gradient.addColorStop(0.3, 'rgba(255,255,255,0.8)');
+            gradient.addColorStop(0.5, 'rgba(255,255,255,0.4)');
+            gradient.addColorStop(0.7, 'rgba(255,255,255,0.15)');
+            gradient.addColorStop(1, 'rgba(255,255,255,0)');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 64, 64);
+            
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.fillRect(31, 0, 2, 64);
+            ctx.fillRect(0, 31, 64, 2);
+            
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.fillRect(-1, -40, 2, 80);
+            ctx.fillRect(-40, -1, 80, 2);
+            ctx.restore();
+            
+            var texture = new THREE.Texture(canvas);
+            texture.needsUpdate = true;
+            return texture;
+        }
+        
+        var orbitingStarsMaterial = new THREE.PointsMaterial({ 
+            size: 8,
+            vertexColors: true,
+            transparent: true,
+            opacity: 1,
+            blending: THREE.AdditiveBlending,
+            sizeAttenuation: true,
+            map: createStarTexture(),
+            depthWrite: false
+        });
+        
+        var orbitingStarsSystem = new THREE.Points(orbitingStarsGeometry, orbitingStarsMaterial);
+        scene.add(orbitingStarsSystem);
+        
+        var stretchedStars = [];
+        var stretchedStarsGroup = new THREE.Group();
+        
+        function StretchedStar() {
+            this.position = new THREE.Vector3();
+            this.velocity = new THREE.Vector3();
+            this.points = [];
+            this.life = 0;
+            this.maxLife = 1.5;
+            this.reset();
+        }
+        
+        StretchedStar.prototype.reset = function() {
+            var theta = Math.random() * Math.PI * 2;
+            var distance = eventHorizonRadius * (2 + Math.random() * 1.5);
+            
+            this.position.x = distance * Math.cos(theta);
+            this.position.y = (Math.random() - 0.5) * 30;
+            this.position.z = distance * Math.sin(theta);
+            
+            var dirX = -this.position.x / distance;
+            var dirZ = -this.position.z / distance;
+            
+            var speed = 50 + Math.random() * 30;
+            this.velocity.x = dirX * speed;
+            this.velocity.y = (Math.random() - 0.5) * 5;
+            this.velocity.z = dirZ * speed;
+            
+            this.life = 0;
+            this.points = [];
+        };
+        
+        StretchedStar.prototype.update = function(deltaTime) {
+            this.life = this.life + deltaTime;
+            
+            if (this.life > this.maxLife) {
+                this.reset();
+                return;
+            }
+            
+            var distance = Math.sqrt(this.position.x * this.position.x + 
+                                    this.position.y * this.position.y + 
+                                    this.position.z * this.position.z);
+            
+            if (distance < eventHorizonRadius * 1.1) {
+                this.reset();
+                return;
+            }
+            
+            var dirX = -this.position.x / distance;
+            var dirY = -this.position.y / distance;
+            var dirZ = -this.position.z / distance;
+            
+            var force = (eventHorizonRadius * 2000) / (distance * distance);
+            var accX = dirX * force;
+            var accY = dirY * force;
+            var accZ = dirZ * force;
+            
+            this.velocity.x = this.velocity.x + accX * deltaTime;
+            this.velocity.y = this.velocity.y + accY * deltaTime;
+            this.velocity.z = this.velocity.z + accZ * deltaTime;
+            
+            this.points.push({
+                x: this.position.x,
+                y: this.position.y,
+                z: this.position.z
+            });
+            
+            if (this.points.length > 15) {
+                this.points.shift();
+            }
+            
+            this.position.x = this.position.x + this.velocity.x * deltaTime;
+            this.position.y = this.position.y + this.velocity.y * deltaTime;
+            this.position.z = this.position.z + this.velocity.z * deltaTime;
+        };
+        
+        for (var i = 0; i < 30; i++) {
+            stretchedStars.push(new StretchedStar());
+        }
+        
+        function updateStretchedStars() {
+            while (stretchedStarsGroup.children.length > 0) {
+                stretchedStarsGroup.remove(stretchedStarsGroup.children[0]);
+            }
+            
+            for (var i = 0; i < stretchedStars.length; i++) {
+                var star = stretchedStars[i];
+                if (star.points.length < 2) continue;
+                
+                var geometry = new THREE.BufferGeometry();
+                var positions = new Float32Array(star.points.length * 3);
+                var colors = new Float32Array(star.points.length * 3);
+                
+                for (var j = 0; j < star.points.length; j++) {
+                    positions[j * 3] = star.points[j].x;
+                    positions[j * 3 + 1] = star.points[j].y;
+                    positions[j * 3 + 2] = star.points[j].z;
+                    
+                    var fade = j / star.points.length;
+                    var trailColor = new THREE.Color();
+                    trailColor.setHSL(0.08, 1, 0.5 + fade * 0.4);
+                    
+                    colors[j * 3] = trailColor.r * fade;
+                    colors[j * 3 + 1] = trailColor.g * fade;
+                    colors[j * 3 + 2] = trailColor.b * fade;
+                }
+                
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                
+                var material = new THREE.LineBasicMaterial({
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.9,
+                    blending: THREE.AdditiveBlending,
+                    linewidth: 3
+                });
+                
+                var line = new THREE.Line(geometry, material);
+                stretchedStarsGroup.add(line);
+            }
+        }
+        
+        scene.add(stretchedStarsGroup);
+        
+        updateOrbitingStars();
+        updateStretchedStars();
+        
+        var distantGalaxies = [];
+        for (var i = 0; i < 30; i++) {
+            var theta = Math.random() * Math.PI * 2;
+            var phi = Math.random() * Math.PI;
+            var distance = 2500 + Math.random() * 1500;
+            
+            var galaxyGeometry = new THREE.BufferGeometry();
+            var galaxyPositions = new Float32Array(300 * 3);
+            var galaxyColors = new Float32Array(300 * 3);
+            
+            var centerX = distance * Math.sin(phi) * Math.cos(theta);
+            var centerY = distance * Math.sin(phi) * Math.sin(theta);
+            var centerZ = distance * Math.cos(phi);
+            
+            for (var j = 0; j < 300; j++) {
+                var gAngle = Math.random() * Math.PI * 2;
+                var gRadius = Math.random() * 80;
+                var gSpread = (Math.random() - 0.5) * 20;
+                
+                galaxyPositions[j * 3] = centerX + Math.cos(gAngle) * gRadius;
+                galaxyPositions[j * 3 + 1] = centerY + gSpread;
+                galaxyPositions[j * 3 + 2] = centerZ + Math.sin(gAngle) * gRadius;
+                
+                var brightness = 0.4 + Math.random() * 0.4;
+                galaxyColors[j * 3] = brightness * 0.8;
+                galaxyColors[j * 3 + 1] = brightness * 0.9;
+                galaxyColors[j * 3 + 2] = brightness;
+            }
+            
+            galaxyGeometry.setAttribute('position', new THREE.BufferAttribute(galaxyPositions, 3));
+            galaxyGeometry.setAttribute('color', new THREE.BufferAttribute(galaxyColors, 3));
+            
+            var galaxyMaterial = new THREE.PointsMaterial({ 
+                size: 2,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+            
+            var galaxy = new THREE.Points(galaxyGeometry, galaxyMaterial);
+            distantGalaxies.push(galaxy);
+            scene.add(galaxy);
+        }
+        
+        updateJets();
+        updateHawking();
+        
+        var rotationSpeed = 1.5;
+        var lightIntensity = 1.5;
+        var distortionFactor = 1.0;
+        var showGlow = true;
+        var showJets = true;
+        var showLensing = true;
+        var showWaves = true;
+        var showOrbitingStars = true;
+        var absorbedStarCount = 0;
+        
+        document.getElementById('rotationSlider').addEventListener('input', function(e) {
+            rotationSpeed = parseFloat(e.target.value);
+            document.getElementById('rotationValue').textContent = rotationSpeed.toFixed(1);
+        });
+        
+        document.getElementById('intensitySlider').addEventListener('input', function(e) {
+            lightIntensity = parseFloat(e.target.value);
+            document.getElementById('intensityValue').textContent = lightIntensity.toFixed(1);
+            coreLight.intensity = 4 * lightIntensity;
+            diskLight1.intensity = 2 * lightIntensity;
+            diskLight2.intensity = 2 * lightIntensity;
+            diskLight3.intensity = 1.5 * lightIntensity;
+            diskLight4.intensity = 1.5 * lightIntensity;
+        });
+        
+        document.getElementById('distortionSlider').addEventListener('input', function(e) {
+            distortionFactor = parseFloat(e.target.value);
+            document.getElementById('distortionValue').textContent = distortionFactor.toFixed(1);
+        });
+        
+        document.getElementById('jetSlider').addEventListener('input', function(e) {
+            var newJetCount = parseInt(e.target.value);
+            document.getElementById('jetValue').textContent = newJetCount;
+            jetParticleCount = newJetCount;
+        });
+        
+        document.getElementById('orbitStarSlider').addEventListener('input', function(e) {
+            var newOrbitCount = parseInt(e.target.value);
+            document.getElementById('orbitStarValue').textContent = newOrbitCount;
+        });
+        
+        document.getElementById('starSlider').addEventListener('input', function(e) {
+            starCount = parseInt(e.target.value);
+            document.getElementById('starValue').textContent = starCount;
+        });
+        
+        document.getElementById('glowToggle').addEventListener('change', function(e) {
+            showGlow = e.target.checked;
+            glowGroup.visible = showGlow;
+        });
+        
+        document.getElementById('jetsToggle').addEventListener('change', function(e) {
+            showJets = e.target.checked;
+            jetsTop.visible = showJets;
+            jetsBottom.visible = showJets;
+        });
+        
+        document.getElementById('lensToggle').addEventListener('change', function(e) {
+            showLensing = e.target.checked;
+            for (var i = 0; i < photonRings.length; i++) {
+                photonRings[i].visible = showLensing;
+            }
+        });
+        
+        document.getElementById('waveToggle').addEventListener('change', function(e) {
+            showWaves = e.target.checked;
+            for (var i = 0; i < gravitationalWaves.length; i++) {
+                gravitationalWaves[i].visible = showWaves;
+            }
+        });
+        
+        document.getElementById('orbitToggle').addEventListener('change', function(e) {
+            showOrbitingStars = e.target.checked;
+            orbitingStarsSystem.visible = showOrbitingStars;
+            stretchedStarsGroup.visible = showOrbitingStars;
+        });
+        
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            camera.position.set(0, 120, 380);
+            cameraRotation.x = 0.35;
+            cameraRotation.y = 0;
+            autoRotate = false;
+            document.getElementById('autoRotateBtn').textContent = '🔁 Auto Rotate';
+        });
+        
+        document.getElementById('autoRotateBtn').addEventListener('click', function() {
+            autoRotate = !autoRotate;
+            document.getElementById('autoRotateBtn').textContent = autoRotate ? '⏸️ Stop Rotate' : '🔁 Auto Rotate';
+        });
+        
+        var time = 0;
+        var frameCount = 0;
+        var lastFpsUpdate = Date.now();
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            var currentTime = Date.now();
+            if (currentTime - lastFpsUpdate > 1000) {
+                document.getElementById('fps').textContent = frameCount;
+                frameCount = 0;
+                lastFpsUpdate = currentTime;
+            }
+            frameCount++;
+            
+            time = time + 0.01 * rotationSpeed;
+            
+            diskGroup.rotation.y = diskGroup.rotation.y + 0.003 * rotationSpeed * distortionFactor;
+            topDiskGroup.rotation.z = topDiskGroup.rotation.z + 0.004 * rotationSpeed;
+            bottomDiskGroup.rotation.z = bottomDiskGroup.rotation.z - 0.004 * rotationSpeed;
+            
+            glowGroup.rotation.y = glowGroup.rotation.y + 0.0015 * rotationSpeed;
+            glowGroup.rotation.z = glowGroup.rotation.z + 0.001 * rotationSpeed;
+            
+            for (var i = 0; i < photonRings.length; i++) {
+                photonRings[i].rotation.z = photonRings[i].rotation.z + (0.006 + i * 0.003) * rotationSpeed * distortionFactor;
+                photonRings[i].scale.x = 1 + Math.sin(time + i) * 0.02 * distortionFactor;
+                photonRings[i].scale.y = 1 + Math.sin(time + i) * 0.02 * distortionFactor;
+            }
+            
+            for (var i = 0; i < gravitationalWaves.length; i++) {
+                gravitationalWaves[i].scale.x = 1 + Math.sin(time * 2 - i * 0.5) * 0.08;
+                gravitationalWaves[i].scale.y = 1 + Math.sin(time * 2 - i * 0.5) * 0.08;
+                gravitationalWaves[i].material.opacity = (0.15 - i * 0.02) * (0.8 + Math.sin(time * 3 - i) * 0.2);
+            }
+            
+            diskLight1.position.x = Math.cos(time * 1.2) * 100;
+            diskLight1.position.z = Math.sin(time * 1.2) * 100;
+            diskLight2.position.x = Math.cos(time * 1.2 + Math.PI) * 100;
+            diskLight2.position.z = Math.sin(time * 1.2 + Math.PI) * 100;
+            diskLight3.position.x = Math.cos(time * 0.8 + Math.PI / 2) * 100;
+            diskLight3.position.z = Math.sin(time * 0.8 + Math.PI / 2) * 100;
+            diskLight4.position.x = Math.cos(time * 0.8 - Math.PI / 2) * 100;
+            diskLight4.position.z = Math.sin(time * 0.8 - Math.PI / 2) * 100;
+            
+            var deltaTime = 0.016;
+            for (var i = 0; i < jetParticles.top.length; i++) {
+                jetParticles.top[i].update(deltaTime * rotationSpeed);
+                jetParticles.bottom[i].update(deltaTime * rotationSpeed);
+            }
+            updateJets();
+            jetGeometryTop.attributes.position.needsUpdate = true;
+            jetGeometryTop.attributes.color.needsUpdate = true;
+            jetGeometryBottom.attributes.position.needsUpdate = true;
+            jetGeometryBottom.attributes.color.needsUpdate = true;
+            
+            for (var i = 0; i < hawkingParticles.length; i++) {
+                hawkingParticles[i].update(deltaTime * rotationSpeed);
+            }
+            updateHawking();
+            hawkingGeometry.attributes.position.needsUpdate = true;
+            hawkingGeometry.attributes.color.needsUpdate = true;
+            
+            for (var i = 0; i < orbitingStars.length; i++) {
+                orbitingStars[i].update(deltaTime * rotationSpeed);
+                if (orbitingStars[i].absorbed) {
+                    orbitingStars[i].reset();
+                    absorbedStarCount++;
+                }
+            }
+            updateOrbitingStars();
+            orbitingStarsGeometry.attributes.position.needsUpdate = true;
+            orbitingStarsGeometry.attributes.color.needsUpdate = true;
+            orbitingStarsGeometry.attributes.size.needsUpdate = true;
+            
+            for (var i = 0; i < stretchedStars.length; i++) {
+                stretchedStars[i].update(deltaTime * rotationSpeed);
+            }
+            updateStretchedStars();
+            
+            nebula.rotation.y = nebula.rotation.y + 0.0002;
+            
+            for (var i = 0; i < distantGalaxies.length; i++) {
+                distantGalaxies[i].rotation.z = distantGalaxies[i].rotation.z + 0.0001;
+            }
+            
+            var cameraDistance = Math.sqrt(camera.position.x * camera.position.x + 
+                                          camera.position.y * camera.position.y + 
+                                          camera.position.z * camera.position.z);
+            var timeDilation = 1 / Math.sqrt(1 - (eventHorizonRadius / cameraDistance));
+            document.getElementById('timeDilation').textContent = timeDilation.toFixed(2);
+            
+            var totalParticles = jetParticleCount * 2 + 200 + starCount + 2000 + 500 + 30;
+            document.getElementById('particles').textContent = totalParticles;
+            
+            var tooltip = document.getElementById('tooltip');
+            if (absorbedStarCount > 0) {
+                tooltip.textContent = 'Bintang tersedot: ' + absorbedStarCount + ' | Mengamati spaghettification di dekat event horizon';
+            }
+            
+            if (autoRotate) {
+                cameraRotation.y = cameraRotation.y + 0.003;
+            }
+            
+            var radius = Math.sqrt(camera.position.x * camera.position.x + 
+                                  camera.position.y * camera.position.y + 
+                                  camera.position.z * camera.position.z);
+            camera.position.x = radius * Math.sin(cameraRotation.x) * Math.cos(cameraRotation.y);
+            camera.position.y = radius * Math.cos(cameraRotation.x);
+            camera.position.z = radius * Math.sin(cameraRotation.x) * Math.sin(cameraRotation.y);
+            camera.lookAt(0, 0, 0);
+            
+            renderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        window.addEventListener('resize', function() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
